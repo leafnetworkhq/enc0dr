@@ -1,3 +1,9 @@
+<!-- 
+enc0dr - Portable text encoder using AES-256-GCM, 1M iterations
+Made by Leaf Network https://codeberg.org/leafnetwork/
+Apache 2.0 License 
+-->
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -188,7 +194,7 @@
     </div>
 
     <script>
-    //ici commence la fonction d'encodage et metez des commentaires band de fous L.
+        // goose-proof encoding script lol
         const ITERATIONS = 1_000_000;
         const enc = new TextEncoder();
         const dec = new TextDecoder();
@@ -252,7 +258,7 @@
                 setBusy(false);
             }
         }
-        //fonction de decodage
+        // goose-proof again decoding script
         async function decode() {
             const input = document.getElementById('input').value.trim();
             const pass  = document.getElementById('passInput').value;
@@ -270,7 +276,7 @@
                 const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, tagLength: 128 }, key, ct);
                 setOutput(dec.decode(plain));
             } catch (e) {
-                setOutput('wrong passphrase or invalid data.', true);
+                setOutput('Wrong passphrase or invalid data.', true);
             } finally {
                 setBusy(false);
             }
