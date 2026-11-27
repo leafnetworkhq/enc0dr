@@ -1,286 +1,198 @@
-<!-- 
+<!--
 enc0dr - Portable text encoder using AES-256-GCM, 1M iterations
 Made by Leaf Network https://codeberg.org/leafnetwork/
-Apache 2.0 License 
+Apache 2.0 License
 -->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>enc0dr</title>
+    <meta name="theme-color" content="#101513">
+    <title>enc0dr — Private text, simply</title>
     <style>
         :root {
-            --bg-color: #1a1a1a;
-            --card-bg: #2d2d2d;
-            --text-primary: #e0e0e0;
-            --text-secondary: #a0a0a0;
-            --accent: #646cff;
-            --accent-hover: #535bf2;
-            --border: #404040;
-            --input-bg: #333333;
+            color-scheme: dark;
+            --page: #101513;
+            --surface: #171e1b;
+            --surface-raised: #1d2622;
+            --field: #111815;
+            --text: #edf4ef;
+            --muted: #91a198;
+            --line: #2b3831;
+            --accent: #b7f36b;
+            --accent-ink: #17220d;
+            --danger: #ff958c;
         }
-
+        * { box-sizing: border-box; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-primary);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
-            box-sizing: border-box;
+            min-height: 100vh; margin: 0; padding: 32px 20px; display: grid; place-items: center;
+            color: var(--text);
+            background: radial-gradient(ellipse at 50% 0%, rgba(183,243,107,.09), transparent 38rem), var(--page);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
         }
-
-        .container {
-            background-color: var(--card-bg);
-            padding: 2rem;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-            width: 100%;
-            max-width: 500px;
-            text-align: center;
-            border: 1px solid var(--border);
-        }
-
-        h1 {
-            margin-top: 0;
-            margin-bottom: 1.5rem;
-            font-size: 2rem;
-            font-weight: 600;
-            letter-spacing: -0.5px;
-            color: var(--text-primary);
-        }
-
-        .input-group {
-            margin-bottom: 1.5rem;
-        }
-
-        input[type="text"],
-        input[type="password"] {
-            width: 100%;
-            padding: 12px 16px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background-color: var(--input-bg);
-            color: var(--text-primary);
-            font-size: 1rem;
-            box-sizing: border-box;
-            transition: border-color 0.2s, box-shadow 0.2s;
-            outline: none;
-        }
-
-        input[type="text"]:focus,
-        input[type="password"]:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(100, 108, 255, 0.2);
-        }
-
-        input[type="text"]::placeholder,
-        input[type="password"]::placeholder {
-            color: var(--text-secondary);
-        }
-
-        .button-group {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            margin-bottom: 1.5rem;
-        }
-
-        button {
-            flex: 1;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.2s, transform 0.1s;
-            color: white;
-        }
-
-        button:active {
-            transform: scale(0.98);
-        }
-
-        .btn-encode {
-            background-color: var(--accent);
-        }
-
-        .btn-encode:hover {
-            background-color: var(--accent-hover);
-        }
-
-        .btn-decode {
-            background-color: #404040;
-        }
-
-        .btn-decode:hover {
-            background-color: #505050;
-        }
-
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .output-section {
-            background-color: var(--input-bg);
-            border-radius: 8px;
-            padding: 1rem;
-            min-height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid var(--border);
-            word-break: break-all;
-        }
-
-        #output {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 1.1rem;
-            color: var(--text-primary);
-            width: 100%;
-            text-align: left;
-        }
-
-        #output.error {
-            color: #ff6b6b;
-        }
-        icon {
-            font-size: 5rem;
-            text-alig: center;
-        }
-
-        @media (max-width: 480px) {
-            .container {
-                padding: 1.5rem;
-            }
-            
-            h1 {
-                font-size: 1.5rem;
-            }
-            
-            .button-group {
-                flex-direction: column;
-            }
-        }
+        button, textarea, input { font: inherit; }
+        .shell { width: min(100%, 560px); }
+        .topline { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 18px; }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.04em; }
+        .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; color: var(--accent-ink); background: var(--accent); font-size: 19px; font-weight: 900; }
+        .brand-name { font-size: 18px; }
+        .privacy { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; font-weight: 600; }
+        .privacy-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(183,243,107,.6); }
+        .card { overflow: hidden; padding: clamp(24px, 6vw, 38px); border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(145deg, rgba(255,255,255,.025), transparent 45%), var(--surface); box-shadow: 0 28px 80px rgba(0,0,0,.32); }
+        .intro { margin-bottom: 28px; }
+        .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: 11px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+        h1 { margin: 0; font-size: clamp(27px, 6vw, 36px); letter-spacing: -.055em; line-height: 1.12; }
+        .subtitle { max-width: 390px; margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+        .field { margin-top: 21px; }
+        .field-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+        label { color: #dce7df; font-size: 13px; font-weight: 650; }
+        .hint { color: var(--muted); font-size: 11px; }
+        textarea, input[type="password"], input[type="text"] { display: block; width: 100%; border: 1px solid var(--line); border-radius: 12px; outline: none; color: var(--text); background: var(--field); transition: border-color .18s ease, box-shadow .18s ease; }
+        textarea:focus, input:focus { border-color: rgba(183,243,107,.7); box-shadow: 0 0 0 3px rgba(183,243,107,.1); }
+        textarea { min-height: 132px; padding: 14px 15px; resize: vertical; line-height: 1.55; }
+        input[type="password"], input[type="text"] { height: 48px; padding: 0 14px; }
+        textarea::placeholder, input::placeholder { color: #67766d; }
+        .secret-wrap { position: relative; }
+        .secret-wrap input { padding-right: 68px; }
+        .toggle-secret { position: absolute; top: 50%; right: 8px; padding: 7px 9px; transform: translateY(-50%); border: 0; border-radius: 7px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .toggle-secret:hover { color: var(--text); background: var(--surface-raised); }
+        .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 23px; }
+        .action { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid transparent; border-radius: 11px; font-size: 14px; font-weight: 750; cursor: pointer; transition: transform .16s ease, background .16s ease, border-color .16s ease; }
+        .action:hover:not(:disabled) { transform: translateY(-1px); }
+        .action:active:not(:disabled) { transform: translateY(0); }
+        .action:focus-visible, .toggle-secret:focus-visible, .copy-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        .action:disabled { opacity: .55; cursor: wait; }
+        .primary { color: var(--accent-ink); background: var(--accent); }
+        .primary:hover:not(:disabled) { background: #c8ff85; }
+        .secondary { border-color: var(--line); color: var(--text); background: var(--surface-raised); }
+        .secondary:hover:not(:disabled) { border-color: #53645a; background: #25302a; }
+        .action svg { width: 16px; height: 16px; }
+        .result { margin-top: 27px; padding-top: 22px; border-top: 1px solid var(--line); }
+        .result-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .result-title { color: #dce7df; font-size: 13px; font-weight: 700; }
+        .copy-button { padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .copy-button:hover:not(:disabled) { color: var(--text); border-color: #53645a; }
+        .copy-button:disabled { opacity: .45; cursor: not-allowed; }
+        .output-box { min-height: 64px; max-height: 220px; overflow: auto; padding: 14px; border: 1px solid var(--line); border-radius: 11px; color: #cbd8cf; background: var(--field); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-wrap; }
+        .output-box.empty { display: flex; align-items: center; color: #68766e; font-family: inherit; font-size: 12px; }
+        .output-box.error { color: var(--danger); }
+        .footer { margin: 16px 4px 0; color: #748279; text-align: center; font-size: 11px; line-height: 1.6; }
+        @media (max-width: 420px) { body { padding: 22px 14px; } .card { border-radius: 19px; } .privacy { font-size: 0; gap: 0; } .privacy-dot { width: 8px; height: 8px; } .actions { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>enc0dr</h1>
-        
-        <div class="input-group">
-            <input type="text" id="input" placeholder="Enter text to encode or decode" />
-        </div>
-
-        <div class="input-group">
-            <input type="password" id="passInput" placeholder="Secret (choose and give it to the person you want to decode with the output)" />
-        </div>
-        
-        <div class="button-group">
-            <button class="btn-encode" onclick="encode()">Encode</button>
-            <button class="btn-decode" onclick="decode()">Decode</button>
-        </div>
-        
-        <div class="output-section">
-            <div id="output"></div>
-        </div>
-    </div>
-
+    <main class="shell">
+        <header class="topline">
+            <div class="brand" aria-label="enc0dr home"><span class="brand-mark" aria-hidden="true">e</span><span class="brand-name">enc0dr</span></div>
+            <span class="privacy"><span class="privacy-dot" aria-hidden="true"></span>Private by design</span>
+        </header>
+        <section class="card" aria-labelledby="page-title">
+            <div class="intro">
+                <p class="eyebrow">A little privacy goes a long way</p>
+                <h1 id="page-title">Text in. Secret out.</h1>
+                <p class="subtitle">Encrypt a message to share, or unlock one you’ve received. Your text stays in your browser.</p>
+            </div>
+            <div class="field">
+                <div class="field-heading"><label for="input">Your message</label><span class="hint">Text or encoded message</span></div>
+                <textarea id="input" placeholder="Type a message to encrypt, or paste a code to decrypt…" autocomplete="off" spellcheck="false"></textarea>
+            </div>
+            <div class="field">
+                <div class="field-heading"><label for="passInput">Secret phrase</label><span class="hint">Keep it safe</span></div>
+                <div class="secret-wrap"><input type="password" id="passInput" placeholder="Enter your secret phrase" autocomplete="new-password"><button class="toggle-secret" id="toggleSecret" type="button" aria-label="Show secret phrase" aria-pressed="false">Show</button></div>
+            </div>
+            <div class="actions">
+                <button class="action primary" id="encodeButton" type="button" onclick="encode()">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 8V5.8a3 3 0 0 1 6 0V8m-8 0h10v8H5V8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 11v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Encrypt message
+                </button>
+                <button class="action secondary" id="decodeButton" type="button" onclick="decode()">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 8V5.8a4 4 0 0 1 8 0V8m-9 0h10v8H5V8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 11v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Decrypt message
+                </button>
+            </div>
+            <section class="result" aria-labelledby="result-title">
+                <div class="result-head"><span class="result-title" id="result-title">Your result</span><button class="copy-button" id="copyButton" type="button" onclick="copyOutput()" disabled>Copy result</button></div>
+                <div class="output-box empty" id="output" role="status" aria-live="polite">Your encrypted or decrypted text will appear here.</div>
+            </section>
+        </section>
+        <p class="footer">AES-256-GCM encryption · Nothing is sent to a server</p>
+    </main>
     <script>
-        // goose-proof encoding script lol
         const ITERATIONS = 1_000_000;
         const enc = new TextEncoder();
         const dec = new TextDecoder();
 
-        async function deriveKey(passphrase, salt) 
-        {
-            const keyMaterial = await crypto.subtle.importKey(
-                'raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']
-            );
-            return crypto.subtle.deriveKey(
-                { name: 'PBKDF2', salt, iterations: ITERATIONS, hash: 'SHA-512' },
-                keyMaterial,
-                { name: 'AES-GCM', length: 256 },
-                false,
-                ['encrypt', 'decrypt']
-            );
+        async function deriveKey(passphrase, salt) {
+            const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: ITERATIONS, hash: 'SHA-512' }, keyMaterial, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
         }
-
         function toBase64(buf) {
-            return btoa(String.fromCharCode(...new Uint8Array(buf)));
+            const bytes = new Uint8Array(buf);
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+            return btoa(binary);
         }
-
-        function fromBase64(str) {
-            return Uint8Array.from(atob(str), c => c.charCodeAt(0));
-        }
-
+        function fromBase64(str) { return Uint8Array.from(atob(str), c => c.charCodeAt(0)); }
         function setOutput(text, isError = false) {
             const el = document.getElementById('output');
             el.textContent = text;
-            el.className = isError ? 'error' : '';
+            el.className = `output-box${isError ? ' error' : ''}`;
+            document.getElementById('copyButton').disabled = isError || !text;
         }
+        function setBusy(on) { document.querySelectorAll('.action').forEach(button => button.disabled = on); }
 
-        function setBusy(on) {
-            document.querySelectorAll('button').forEach(b => b.disabled = on);
-        }
-        //fonction d'encodage
         async function encode() {
             const input = document.getElementById('input').value;
-            const pass  = document.getElementById('passInput').value;
-            if (!input) return setOutput('Enter text to encode.', true);
-            if (!pass)  return setOutput('Enter a password.', true);
-
+            const pass = document.getElementById('passInput').value;
+            if (!input) return setOutput('Enter text to encrypt.', true);
+            if (!pass) return setOutput('Enter a secret phrase.', true);
             setBusy(true);
-            try 
-            {
+            try {
                 const salt = crypto.getRandomValues(new Uint8Array(32));
-                const iv   = crypto.getRandomValues(new Uint8Array(12));
-                const key  = await deriveKey(pass, salt);
-                const ct   = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, tagLength: 128 }, key, enc.encode(input));
-
+                const iv = crypto.getRandomValues(new Uint8Array(12));
+                const key = await deriveKey(pass, salt);
+                const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, tagLength: 128 }, key, enc.encode(input));
                 const payload = new Uint8Array(32 + 12 + ct.byteLength);
-                payload.set(salt, 0);
-                payload.set(iv, 32);
-                payload.set(new Uint8Array(ct), 44);
+                payload.set(salt, 0); payload.set(iv, 32); payload.set(new Uint8Array(ct), 44);
                 setOutput(toBase64(payload.buffer));
-            }
-            catch (e) {
-                setOutput('Encryption error: ' + e.message, true);
-            }
-            finally {
-                setBusy(false);
-            }
+            } catch (e) { setOutput('Encryption error: ' + e.message, true); }
+            finally { setBusy(false); }
         }
-        // goose-proof again decoding script
         async function decode() {
             const input = document.getElementById('input').value.trim();
-            const pass  = document.getElementById('passInput').value;
-            if (!input) return setOutput('Paste text to decode.', true);
-            if (!pass)  return setOutput('Enter a password.', true);
-
+            const pass = document.getElementById('passInput').value;
+            if (!input) return setOutput('Paste text to decrypt.', true);
+            if (!pass) return setOutput('Enter a secret phrase.', true);
             setBusy(true);
             try {
                 const payload = fromBase64(input);
                 if (payload.length < 45) throw new Error('Invalid ciphertext');
-                const salt = payload.slice(0, 32);
-                const iv   = payload.slice(32, 44);
-                const ct   = payload.slice(44);
-                const key  = await deriveKey(pass, salt);
+                const salt = payload.slice(0, 32), iv = payload.slice(32, 44), ct = payload.slice(44);
+                const key = await deriveKey(pass, salt);
                 const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, tagLength: 128 }, key, ct);
                 setOutput(dec.decode(plain));
-            } catch (e) {
-                setOutput('Wrong passphrase or invalid data.', true);
-            } finally {
-                setBusy(false);
-            }
+            } catch (e) { setOutput('Wrong secret phrase or invalid data.', true); }
+            finally { setBusy(false); }
         }
+        async function copyOutput() {
+            const text = document.getElementById('output').textContent;
+            try {
+                await navigator.clipboard.writeText(text);
+                const button = document.getElementById('copyButton');
+                button.textContent = 'Copied!';
+                window.setTimeout(() => { button.textContent = 'Copy result'; }, 1400);
+            } catch (e) { setOutput('Could not access the clipboard. Select and copy the result manually.', true); }
+        }
+        document.getElementById('toggleSecret').addEventListener('click', () => {
+            const input = document.getElementById('passInput'), button = document.getElementById('toggleSecret');
+            const showing = input.type === 'password';
+            input.type = showing ? 'text' : 'password';
+            button.textContent = showing ? 'Hide' : 'Show';
+            button.setAttribute('aria-label', showing ? 'Hide secret phrase' : 'Show secret phrase');
+            button.setAttribute('aria-pressed', String(showing));
+        });
     </script>
 </body>
 </html>
